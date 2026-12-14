@@ -1,11 +1,11 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Link, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 import { toast } from "react-toastify"
-import { loginSchema } from "../../schemas/usuarios.js"
-import { useApiUsuarios } from "../../services/usuarios.service.js"
-import { useLogin } from "../../context/session.context.js"
-import Campo from "../../components/Campo.jsx"
+import { loginSchema } from "../../../schemas/usuarios.js"
+import { useApiUsuarios } from "../../../services/usuarios.service.js"
+import { useLogin } from "../../../context/session.context.js"
+import Campo from "../../../components/Campo.jsx"
 
 export default function Login() {
     const {
@@ -17,12 +17,14 @@ export default function Login() {
     const api = useApiUsuarios()
     const loginCtx = useLogin()
     const navigate = useNavigate()
+    const location = useLocation()
+    const desde = location.state?.desde
 
     async function onSubmit(datos) {
         try {
             const respuesta = await api.login(datos)
             loginCtx(respuesta)
-            navigate("/")
+            navigate(desde ? `${desde.pathname}${desde.search}` : "/", { replace: true })
         } catch (err) {
             toast.error(err.message ?? "No se pudo iniciar sesión")
         }

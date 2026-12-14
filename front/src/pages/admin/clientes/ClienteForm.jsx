@@ -2,8 +2,8 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "react-router"
 import { toast } from "react-toastify"
-import { clienteSchema } from "../../schemas/clientes.js"
-import Campo from "../../components/Campo.jsx"
+import { clienteSchema } from "../../../schemas/clientes.js"
+import Campo from "../../../components/Campo.jsx"
 
 function clienteAFormValues(cliente = {}) {
     return {

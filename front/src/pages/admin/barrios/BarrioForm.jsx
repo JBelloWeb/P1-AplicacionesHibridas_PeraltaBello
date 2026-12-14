@@ -2,8 +2,8 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "react-router"
 import { toast } from "react-toastify"
-import { barrioSchema } from "../../schemas/barrios.js"
-import Campo from "../../components/Campo.jsx"
+import { barrioSchema } from "../../../schemas/barrios.js"
+import Campo from "../../../components/Campo.jsx"
 
 function barrioAFormValues(barrio = {}) {
     const toStr = (arr) => (arr ?? []).join(", ")

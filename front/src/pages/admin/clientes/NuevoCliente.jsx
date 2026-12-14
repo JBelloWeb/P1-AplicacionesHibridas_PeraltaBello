@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router"
 import { toast } from "react-toastify"
-import { useApiClientes } from "../../services/clientes.service.js"
+import { useApiClientes } from "../../../services/clientes.service.js"
 import ClienteForm from "./ClienteForm.jsx"
 
 export default function NuevoCliente() {
@@ -10,8 +10,8 @@ export default function NuevoCliente() {
     async function onSubmit(datos) {
         const cliente = await api.crearCliente(datos)
         toast.success("Cliente creado.")
-        navigate(`/clientes/${cliente._id}`)
+        navigate(`/admin/clientes/${cliente._id}`)
     }
 
-    return <ClienteForm titulo="Nuevo cliente" onSubmit={onSubmit} cancelar="/clientes" />
+    return <ClienteForm titulo="Nuevo cliente" onSubmit={onSubmit} cancelar="/admin/clientes" />
 }

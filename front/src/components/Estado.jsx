@@ -1,7 +1,7 @@
+import Cargando from "./Cargando.jsx"
+
 export default function Estado({ estado, error, vacio, children }) {
-    if (estado === "cargando") {
-        return <p className="py-16 text-center text-violeta animate-pulse">Cargando…</p>
-    }
+    if (estado === "cargando") return <Cargando />
     if (estado === "error") {
         return <p className="py-16 text-center text-red-500">{error ?? "Algo salió mal."}</p>
     }

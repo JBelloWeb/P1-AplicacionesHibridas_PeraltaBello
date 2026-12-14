@@ -1,8 +1,8 @@
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "react-toastify"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 
 export default function BorrarBarrio() {
     const { id } = useParams()
@@ -15,7 +15,7 @@ export default function BorrarBarrio() {
         try {
             await api.borrarBarrio(id)
             toast.success(`"${barrio.nombre}" fue desactivado.`)
-            navigate("/barrios")
+            navigate("/admin/barrios")
         } catch (err) {
             toast.error(err.message ?? "No se pudo desactivar el barrio")
         }
@@ -33,7 +33,7 @@ export default function BorrarBarrio() {
                             reactivarlo desde el panel de administración.
                         </p>
                         <div className="flex justify-center gap-3 pt-2">
-                            <Link to={`/barrios/${id}`} className="btn-sec">
+                            <Link to="/admin/barrios" className="btn-sec">
                                 Cancelar
                             </Link>
                             <button onClick={confirmar} className="btn-peligro">

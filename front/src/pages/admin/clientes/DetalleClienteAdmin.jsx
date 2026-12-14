@@ -1,15 +1,13 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "react-toastify"
-import { useApiClientes } from "../../services/clientes.service.js"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiClientes } from "../../../services/clientes.service.js"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 
-export default function DetalleCliente() {
+export default function DetalleClienteAdmin() {
     const { id } = useParams()
-    const esAdmin = useEsAdmin()
     const apiClientes = useApiClientes()
     const apiBarrios = useApiBarrios()
 
@@ -21,10 +19,7 @@ export default function DetalleCliente() {
         setData: setBarriosAsociados
     } = useFetch(() => apiClientes.getBarriosDeCliente(id), [id])
 
-    const { data: todosBarrios, setData: setTodosBarrios } = useFetch(
-        () => (esAdmin ? apiBarrios.getBarrios() : Promise.resolve([])),
-        [esAdmin]
-    )
+    const { data: todosBarrios, setData: setTodosBarrios } = useFetch(() => apiBarrios.getBarrios(), [])
 
     const [seleccionado, setSeleccionado] = useState("")
 
@@ -61,36 +56,19 @@ export default function DetalleCliente() {
     return (
         <Estado estado={estado} error={error}>
             {cliente && (
-                <div className="mx-auto flex max-w-3xl flex-col gap-6">
-                    <div className="overflow-hidden rounded-3xl border border-lila/30 bg-white">
-                        {cliente.foto && (
-                            <div className="h-48">
-                                <img
-                                    src={cliente.foto}
-                                    alt={cliente.nombre}
-                                    className="h-full w-full object-cover"
-                                />
-                            </div>
-                        )}
-                        <div className="flex flex-wrap items-center justify-between gap-4 p-6">
-                            <div>
-                                <h1 className="text-3xl font-bold text-violeta-oscuro">
-                                    {cliente.nombre}
-                                </h1>
-                                {cliente.descripcion && (
-                                    <p className="mt-1 text-tinta/70">{cliente.descripcion}</p>
-                                )}
-                            </div>
-                            {esAdmin && (
-                                <div className="flex gap-2">
-                                    <Link to={`/clientes/${id}/editar`} className="btn-sec text-sm">
-                                        Editar
-                                    </Link>
-                                    <Link to={`/clientes/${id}/borrar`} className="btn-peligro text-sm">
-                                        Borrar
-                                    </Link>
-                                </div>
-                            )}
+                <div className="flex max-w-3xl flex-col gap-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-bold text-violeta-oscuro">{cliente.nombre}</h1>
+                            {cliente.descripcion && <p className="mt-1 text-tinta/70">{cliente.descripcion}</p>}
+                        </div>
+                        <div className="flex gap-2">
+                            <Link to={`/admin/clientes/${id}/editar`} className="btn-sec text-sm">
+                                Editar
+                            </Link>
+                            <Link to={`/admin/clientes/${id}/borrar`} className="btn-peligro text-sm">
+                                Borrar
+                            </Link>
                         </div>
                     </div>
 
@@ -100,9 +78,7 @@ export default function DetalleCliente() {
                         {estadoBarrios === "cargando" ? (
                             <p className="text-sm text-violeta animate-pulse">Cargando…</p>
                         ) : barriosAsociados?.length === 0 ? (
-                            <p className="text-sm text-tinta/60">
-                                Este cliente todavía no tiene barrios asociados.
-                            </p>
+                            <p className="text-sm text-tinta/60">Este cliente todavía no tiene barrios asociados.</p>
                         ) : (
                             <ul className="flex flex-col gap-2">
                                 {barriosAsociados?.map((barrio) => (
@@ -110,29 +86,22 @@ export default function DetalleCliente() {
                                         key={barrio._id}
                                         className="flex items-center justify-between gap-3 rounded-xl border border-lila/20 px-4 py-2"
                                     >
-                                        <Link
-                                            to={`/barrios/${barrio._id}`}
-                                            className="font-semibold text-violeta-oscuro hover:text-violeta"
-                                        >
+                                        <span className="font-semibold text-violeta-oscuro">
                                             {barrio.nombre}
-                                            <span className="ml-2 text-xs font-normal text-tinta/50">
-                                                C{barrio.comuna}
-                                            </span>
-                                        </Link>
-                                        {esAdmin && (
-                                            <button
-                                                onClick={() => desasociar(barrio._id)}
-                                                className="text-xs font-semibold text-red-500 hover:text-red-700"
-                                            >
-                                                Quitar
-                                            </button>
-                                        )}
+                                            <span className="ml-2 text-xs font-normal text-tinta/50">C{barrio.comuna}</span>
+                                        </span>
+                                        <button
+                                            onClick={() => desasociar(barrio._id)}
+                                            className="text-xs font-semibold text-red-600 hover:text-red-800"
+                                        >
+                                            Quitar
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
                         )}
 
-                        {esAdmin && disponibles.length > 0 && (
+                        {disponibles.length > 0 && (
                             <div className="mt-5 flex gap-2 border-t border-lila/20 pt-4">
                                 <select
                                     value={seleccionado}
@@ -147,20 +116,21 @@ export default function DetalleCliente() {
                                         </option>
                                     ))}
                                 </select>
-                                <button
-                                    onClick={asociar}
-                                    disabled={!seleccionado}
-                                    className="btn text-sm disabled:opacity-40"
-                                >
+                                <button onClick={asociar} disabled={!seleccionado} className="btn text-sm disabled:opacity-40">
                                     Asociar
                                 </button>
                             </div>
                         )}
                     </div>
 
-                    <Link to="/clientes" className="btn-sec self-start">
-                        ← Volver a clientes
-                    </Link>
+                    <div className="flex gap-3">
+                        <Link to="/admin/clientes" className="btn-sec">
+                            ← Volver a clientes
+                        </Link>
+                        <Link to={`/clientes/${id}`} className="btn-sec">
+                            Ver en el sitio
+                        </Link>
+                    </div>
                 </div>
             )}
         </Estado>

@@ -37,14 +37,12 @@ export default function Nav() {
                         </NavLink>
                     )}
                     {usuario?.rol === "admin" && (
-                        <NavLink
-                            to="/usuarios"
-                            className={({ isActive }) =>
-                                isActive ? "text-durazno" : "text-white/80 hover:text-durazno transition-colors"
-                            }
+                        <Link
+                            to="/admin"
+                            className="rounded-full bg-durazno px-4 py-1 font-semibold text-violeta-oscuro hover:bg-durazno/80 transition-colors"
                         >
-                            Usuarios
-                        </NavLink>
+                            Panel
+                        </Link>
                     )}
                     {usuario ? (
                         <button

@@ -2,9 +2,9 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate } from "react-router"
 import { toast } from "react-toastify"
-import { registroSchema } from "../../schemas/usuarios.js"
-import { useApiUsuarios } from "../../services/usuarios.service.js"
-import Campo from "../../components/Campo.jsx"
+import { registroSchema } from "../../../schemas/usuarios.js"
+import { useApiUsuarios } from "../../../services/usuarios.service.js"
+import Campo from "../../../components/Campo.jsx"
 
 export default function Registro() {
     const {

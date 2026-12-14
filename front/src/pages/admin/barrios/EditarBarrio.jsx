@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from "react-router"
 import { toast } from "react-toastify"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 import BarrioForm from "./BarrioForm.jsx"
 
 export default function EditarBarrio() {
@@ -15,7 +15,7 @@ export default function EditarBarrio() {
     async function onSubmit(datos) {
         await api.reemplazarBarrio(id, datos)
         toast.success("Barrio actualizado.")
-        navigate(`/barrios/${id}`)
+        navigate("/admin/barrios")
     }
 
     return (
@@ -25,7 +25,7 @@ export default function EditarBarrio() {
                     titulo={`Editar: ${barrio.nombre}`}
                     valoresIniciales={barrio}
                     onSubmit={onSubmit}
-                    cancelar={`/barrios/${id}`}
+                    cancelar="/admin/barrios"
                 />
             )}
         </Estado>

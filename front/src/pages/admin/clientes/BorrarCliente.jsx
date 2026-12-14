@@ -1,8 +1,8 @@
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "react-toastify"
-import { useApiClientes } from "../../services/clientes.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiClientes } from "../../../services/clientes.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 
 export default function BorrarCliente() {
     const { id } = useParams()
@@ -15,7 +15,7 @@ export default function BorrarCliente() {
         try {
             await api.borrarCliente(id)
             toast.success(`"${cliente.nombre}" fue eliminado.`)
-            navigate("/clientes")
+            navigate("/admin/clientes")
         } catch (err) {
             toast.error(err.message ?? "No se pudo eliminar el cliente")
         }
@@ -33,7 +33,7 @@ export default function BorrarCliente() {
                             permanente. Sus barrios asociados quedarán libres.
                         </p>
                         <div className="flex justify-center gap-3 pt-2">
-                            <Link to={`/clientes/${id}`} className="btn-sec">
+                            <Link to={`/admin/clientes/${id}`} className="btn-sec">
                                 Cancelar
                             </Link>
                             <button onClick={confirmar} className="btn-peligro">

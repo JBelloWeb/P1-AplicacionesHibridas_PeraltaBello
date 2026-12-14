@@ -114,7 +114,11 @@ try {
         await page.goto(`${FRONT}/clientes`)
         await page.waitForURL(`${FRONT}/login`)
     })
-    await paso("/barrios/nuevo sin sesión redirige a /login", async () => {
+    await paso("BackOffice: /admin sin sesión redirige a /login", async () => {
+        await page.goto(`${FRONT}/admin`)
+        await page.waitForURL(`${FRONT}/login`)
+    })
+    await paso("URL vieja /barrios/nuevo sin sesión también termina en /login", async () => {
         await page.goto(`${FRONT}/barrios/nuevo`)
         await page.waitForURL(`${FRONT}/login`)
     })
@@ -139,6 +143,7 @@ try {
         await page.getByLabel("Confirmar contraseña").fill(USUARIO.password)
         await page.getByRole("button", { name: "Registrarse" }).click()
         await page.waitForURL(`${FRONT}/login`)
+        await page.getByRole("heading", { name: "Ingresar", level: 1 }).waitFor()
     })
     await paso("Login con contraseña incorrecta muestra error y no entra", async () => {
         await page.getByLabel("Email").fill(USUARIO.email)
@@ -155,13 +160,14 @@ try {
         await page.reload()
         await page.getByRole("button", { name: /Salir/ }).waitFor()
     })
-    await paso("User ve clientes pero no el botón de alta", async () => {
+    await paso("User ve clientes sin accesos de administración ni link al Panel", async () => {
         await page.goto(`${FRONT}/clientes`)
         await page.getByRole("heading", { name: "Clientes" }).waitFor()
-        afirmar((await page.getByRole("link", { name: "+ Nuevo cliente" }).count()) === 0, "user ve + Nuevo cliente")
+        afirmar((await page.getByRole("link", { name: /Administrar clientes/ }).count()) === 0, "user ve Administrar clientes")
+        afirmar((await page.getByRole("link", { name: "Panel" }).count()) === 0, "user ve el link al Panel")
     })
-    await paso("User en /barrios/nuevo es redirigido al inicio", async () => {
-        await page.goto(`${FRONT}/barrios/nuevo`)
+    await paso("User en /admin es redirigido al inicio", async () => {
+        await page.goto(`${FRONT}/admin`)
         await page.waitForURL(`${FRONT}/`)
     })
     await paso("API: POST /barrios con token de user → 403", async () => {
@@ -173,81 +179,116 @@ try {
         afirmar((await token()) === null, "el token sigue en sessionStorage")
     })
 
-    console.log("\nAdministrador")
-    await paso("Login como admin", async () => {
-        await ingresar(ADMIN)
-        await page.goto(`${FRONT}/barrios`)
-        await page.getByRole("link", { name: "+ Nuevo barrio" }).waitFor()
+    console.log("\nAdministrador (BackOffice)")
+    await paso("Ir a /admin sin sesión → login → vuelve al panel", async () => {
+        await page.goto(`${FRONT}/admin`)
+        await page.waitForURL(`${FRONT}/login`)
+        await page.getByRole("heading", { name: "Ingresar", level: 1 }).waitFor()
+        await page.getByLabel("Email").fill(ADMIN.email)
+        await page.getByLabel("Contraseña").fill(ADMIN.password)
+        await page.getByRole("button", { name: "Ingresar" }).click()
+        await page.waitForURL(`${FRONT}/admin`)
+        await page.getByRole("heading", { name: "Tablero" }).waitFor()
+    })
+    await paso("La Nav pública del admin muestra el link al Panel", async () => {
+        await page.getByRole("link", { name: /Ver sitio/ }).click()
+        await page.waitForURL(`${FRONT}/`)
+        await page.getByRole("link", { name: "Panel" }).click()
+        await page.waitForURL(`${FRONT}/admin`)
     })
     await paso("Nuevo barrio con comuna 20: error de validación en el form", async () => {
+        await page.getByRole("navigation", { name: "Panel de administración" }).getByRole("link", { name: "Barrios" }).click()
         await page.getByRole("link", { name: "+ Nuevo barrio" }).click()
         await page.getByLabel("Nombre *").fill(NOMBRE_BARRIO)
         await page.getByLabel("Comuna (1–15) *").fill("20")
         await page.getByRole("button", { name: "Guardar" }).click()
         await page.locator('[aria-invalid="true"]').first().waitFor()
     })
-    await paso("Nuevo barrio válido lleva a su detalle", async () => {
+    await paso("Nuevo barrio válido vuelve a la tabla del panel", async () => {
         await page.getByLabel("Comuna (1–15) *").fill("3")
         await page.getByLabel("Habitantes").fill("1000")
         await page.getByRole("button", { name: "Guardar" }).click()
-        await page.getByRole("heading", { name: NOMBRE_BARRIO, exact: true }).waitFor()
-        idBarrio = page.url().split("/barrios/")[1]
-        afirmar(/^[a-f\d]{24}$/.test(idBarrio), `id raro: ${idBarrio}`)
+        await page.getByText("Barrio creado.").waitFor()
+        await page.waitForURL(`${FRONT}/admin/barrios`)
+        await page.getByRole("cell", { name: NOMBRE_BARRIO, exact: true }).waitFor()
+        const { datos } = await pedirApi("GET", `/barrios?q=${encodeURIComponent(NOMBRE_BARRIO)}`, undefined, false)
+        idBarrio = datos?.[0]?._id
+        afirmar(/^[a-f\d]{24}$/.test(idBarrio ?? ""), `id raro: ${idBarrio}`)
     })
-    await paso("Editar barrio: el cambio persiste en la API", async () => {
-        await page.getByRole("link", { name: "Editar" }).click()
+    await paso("Detalle público: el admin solo ve 'Editar en el panel'", async () => {
+        await page.goto(`${FRONT}/barrios/${idBarrio}`)
+        await page.getByRole("heading", { name: NOMBRE_BARRIO, exact: true }).waitFor()
+        afirmar((await page.getByRole("link", { name: "Borrar" }).count()) === 0, "el detalle público tiene Borrar")
+        await page.getByRole("link", { name: /Editar en el panel/ }).click()
+        await page.waitForURL(`${FRONT}/admin/barrios/${idBarrio}/editar`)
+    })
+    await paso("Editar barrio en el panel: el cambio persiste en la API", async () => {
         await page.getByLabel("Habitantes").fill("2000")
         await page.getByRole("button", { name: "Guardar" }).click()
         await page.getByText("Barrio actualizado.").waitFor()
-        await page.waitForURL(`${FRONT}/barrios/${idBarrio}`)
+        await page.waitForURL(`${FRONT}/admin/barrios`)
         const { datos } = await pedirApi("GET", `/barrios/${idBarrio}`, undefined, false)
         afirmar(datos?.cantidad_habitantes === 2000, `habitantes = ${datos?.cantidad_habitantes}`)
     })
-    await paso("Nuevo cliente lleva a su detalle", async () => {
-        await page.goto(`${FRONT}/clientes/nuevo`)
+    await paso("URL vieja /barrios/:id/editar redirige al panel", async () => {
+        await page.goto(`${FRONT}/barrios/${idBarrio}/editar`)
+        await page.waitForURL(`${FRONT}/admin/barrios/${idBarrio}/editar`)
+        await page.getByLabel("Nombre *").waitFor()
+    })
+    await paso("Nuevo cliente lleva a su ficha en el panel", async () => {
+        await page.goto(`${FRONT}/admin/clientes/nuevo`)
         await page.getByLabel("Nombre *").fill(NOMBRE_CLIENTE)
         await page.getByLabel("Descripción").fill("Cliente creado por el recorrido E2E")
         await page.getByRole("button", { name: "Guardar" }).click()
         await page.getByRole("heading", { name: NOMBRE_CLIENTE, exact: true }).waitFor()
-        idCliente = page.url().split("/clientes/")[1]
+        idCliente = page.url().split("/admin/clientes/")[1]
+        afirmar(/^[a-f\d]{24}$/.test(idCliente ?? ""), `id raro: ${idCliente}`)
     })
-    await paso("Asociar el barrio al cliente", async () => {
+    await paso("Asociar el barrio al cliente desde el panel", async () => {
         await page.getByLabel("Barrio para asociar al cliente").selectOption({ label: `${NOMBRE_BARRIO} (C3)` })
         await page.getByRole("button", { name: "Asociar" }).click()
-        await page.getByRole("link", { name: new RegExp(NOMBRE_BARRIO) }).waitFor()
+        await page.getByRole("listitem").filter({ hasText: NOMBRE_BARRIO }).waitFor()
     })
-    await paso("El detalle del barrio muestra el cliente asociado", async () => {
+    await paso("El detalle público del barrio muestra el cliente asociado", async () => {
         await page.goto(`${FRONT}/barrios/${idBarrio}`)
         await page.getByRole("heading", { name: "Cliente asociado" }).waitFor()
         await page.getByText(NOMBRE_CLIENTE).waitFor()
     })
-    await paso("Quitar el barrio del cliente", async () => {
+    await paso("Detalle público del cliente: solo lectura, sin Quitar ni Asociar", async () => {
         await page.goto(`${FRONT}/clientes/${idCliente}`)
         await page.getByRole("link", { name: new RegExp(NOMBRE_BARRIO) }).waitFor()
+        afirmar((await page.getByRole("button", { name: "Quitar" }).count()) === 0, "hay Quitar en el sitio público")
+        afirmar((await page.getByRole("button", { name: "Asociar" }).count()) === 0, "hay Asociar en el sitio público")
+    })
+    await paso("Quitar el barrio del cliente desde el panel", async () => {
+        await page.goto(`${FRONT}/admin/clientes/${idCliente}`)
         await page.getByRole("listitem").filter({ hasText: NOMBRE_BARRIO }).getByRole("button", { name: "Quitar" }).click()
         await page.getByText("Este cliente todavía no tiene barrios asociados.").waitFor()
     })
     await paso("Desactivar barrio (baja lógica): sale del listado público", async () => {
-        await page.goto(`${FRONT}/barrios/${idBarrio}/borrar`)
+        await page.goto(`${FRONT}/admin/barrios`)
+        await page.getByRole("link", { name: `Desactivar ${NOMBRE_BARRIO}` }).click()
         await page.getByRole("button", { name: "Sí, desactivar" }).click()
-        await page.waitForURL(`${FRONT}/barrios`)
+        await page.waitForURL(`${FRONT}/admin/barrios`)
         const { datos } = await pedirApi("GET", `/barrios?q=${encodeURIComponent(NOMBRE_BARRIO)}`, undefined, false)
         afirmar(Array.isArray(datos) && datos.length === 0, "el barrio desactivado sigue en el listado")
     })
     await paso("Reactivar desde Desactivados", async () => {
-        await page.goto(`${FRONT}/barrios/desactivados`)
+        await page.getByRole("link", { name: "Desactivados" }).click()
         await page.locator("div").filter({ hasText: NOMBRE_BARRIO }).getByRole("button", { name: "Reactivar" }).last().click()
         await page.getByText(`"${NOMBRE_BARRIO}" reactivado.`).waitFor()
     })
-    await paso("Borrar cliente", async () => {
-        await page.goto(`${FRONT}/clientes/${idCliente}/borrar`)
+    await paso("Borrar cliente desde la tabla del panel", async () => {
+        await page.goto(`${FRONT}/admin/clientes`)
+        await page.getByRole("link", { name: `Borrar ${NOMBRE_CLIENTE}` }).click()
         await page.getByRole("button", { name: "Sí, eliminar" }).click()
-        await page.waitForURL(`${FRONT}/clientes`)
+        await page.waitForURL(`${FRONT}/admin/clientes`)
         const { status } = await pedirApi("GET", `/clientes/${idCliente}`)
         afirmar(status === 404, `status ${status}`)
     })
-    await paso("Usuarios: la tabla incluye al usuario registrado", async () => {
+    await paso("Usuarios en el panel (y /usuarios viejo redirige)", async () => {
         await page.goto(`${FRONT}/usuarios`)
+        await page.waitForURL(`${FRONT}/admin/usuarios`)
         await page.getByText(USUARIO.email).waitFor()
     })
     await paso("API sin pasar por el front: body inválido → 400 con errores por campo", async () => {
