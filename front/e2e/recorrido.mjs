@@ -144,6 +144,22 @@ try {
         await page.getByRole("button", { name: "Reintentar" }).click()
         await page.getByRole("link", { name: "Ver detalle" }).first().waitFor()
     })
+    await paso("API lenta (arranque en frío): aviso 'Despertando el servidor…' que se va al responder", async () => {
+        const demorar = async (ruta) => {
+            await new Promise((listo) => setTimeout(listo, 4500))
+            await ruta.continue()
+        }
+        await page.route(`${API}/barrios*`, demorar)
+        try {
+            await page.goto(`${FRONT}/barrios`)
+            const aviso = page.getByText("Despertando el servidor…")
+            await aviso.waitFor()
+            await page.getByRole("link", { name: "Ver detalle" }).first().waitFor()
+            await aviso.waitFor({ state: "hidden" })
+        } finally {
+            await page.unroute(`${API}/barrios*`, demorar)
+        }
+    })
     await paso("Nav en el celular: el menú se abre, navega y se cierra", async () => {
         await page.setViewportSize({ width: 390, height: 800 })
         try {

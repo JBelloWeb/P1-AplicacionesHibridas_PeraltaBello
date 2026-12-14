@@ -6,3 +6,9 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# La URL pública de la API sí se versiona (no es secreta)
+!front/.env.production
+
+# Caché del CLI de Firebase
+.firebase/
