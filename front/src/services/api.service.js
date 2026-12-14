@@ -1,3 +1,5 @@
+import { medirPedido } from "./servidor.js"
+
 const BASE = import.meta.env.VITE_API_URL
 
 export async function call(uri, method = "GET", body) {
@@ -10,7 +12,7 @@ export async function call(uri, method = "GET", body) {
 
     let res
     try {
-        res = await fetch(`${BASE}${uri}`, opciones)
+        res = await medirPedido(fetch(`${BASE}${uri}`, opciones))
     } catch {
         const err = new Error("No se pudo conectar con el servidor. Revisá tu conexión y probá de nuevo.")
         err.status = 0
