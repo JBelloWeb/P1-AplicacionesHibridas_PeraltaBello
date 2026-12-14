@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import { useApiClientes } from "../../services/clientes.service.js"
 import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.jsx"
+import { useEsAdmin } from "../../context/session.context.js"
 import ClienteCard from "../../components/ClienteCard.jsx"
 import Estado from "../../components/Estado.jsx"
 

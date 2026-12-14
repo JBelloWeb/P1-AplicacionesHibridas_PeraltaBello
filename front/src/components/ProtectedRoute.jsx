@@ -1,5 +1,5 @@
 import { Navigate } from "react-router"
-import { useUsuario } from "../context/session.context.jsx"
+import { useUsuario } from "../context/session.context.js"
 
 export default function ProtectedRoute({ children, roles }) {
     const usuario = useUsuario()

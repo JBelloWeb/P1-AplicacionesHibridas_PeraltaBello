@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router"
 import { useApiBarrios } from "../../services/barrios.service.js"
 import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.jsx"
+import { useEsAdmin } from "../../context/session.context.js"
 import Estado from "../../components/Estado.jsx"
 import StatBox from "../../components/StatBox.jsx"
 import Pastilla from "../../components/Pastilla.jsx"

@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router"
 import { useApiBarrios } from "../../services/barrios.service.js"
 import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.jsx"
+import { useEsAdmin } from "../../context/session.context.js"
 import BarrioCard from "../../components/BarrioCard.jsx"
 import Estado from "../../components/Estado.jsx"
 
@@ -61,11 +61,13 @@ export default function Barrios() {
                     value={q}
                     onChange={(e) => setParam("q", e.target.value)}
                     placeholder="Buscar barrio…"
+                    aria-label="Buscar barrio por nombre"
                     className="campo min-w-48 flex-1"
                 />
                 <select
                     value={comuna}
                     onChange={(e) => setParam("comuna", e.target.value)}
+                    aria-label="Filtrar por comuna"
                     className="campo w-auto"
                 >
                     <option value="">Todas las comunas</option>
@@ -79,6 +81,7 @@ export default function Barrios() {
                     <select
                         value={linea}
                         onChange={(e) => setParam("linea", e.target.value)}
+                        aria-label="Filtrar por línea de transporte"
                         className="campo w-auto"
                     >
                         <option value="">Todas las líneas</option>
@@ -92,6 +95,7 @@ export default function Barrios() {
                 <select
                     value={orden}
                     onChange={(e) => setParam("orden", e.target.value)}
+                    aria-label="Ordenar barrios"
                     className="campo w-auto"
                 >
                     <option value="">Ordenar por nombre</option>

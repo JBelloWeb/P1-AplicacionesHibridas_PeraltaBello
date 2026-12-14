@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "react-toastify"
 import { useApiClientes } from "../../services/clientes.service.js"
 import { useApiBarrios } from "../../services/barrios.service.js"
 import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.jsx"
+import { useEsAdmin } from "../../context/session.context.js"
 import Estado from "../../components/Estado.jsx"
 
 export default function DetalleCliente() {
@@ -15,29 +15,20 @@ export default function DetalleCliente() {
 
     const { data: cliente, estado, error } = useFetch(() => apiClientes.getCliente(id), [id])
 
-    const [barriosAsociados, setBarriosAsociados] = useState(null)
-    const [cargandoBarrios, setCargandoBarrios] = useState(true)
+    const {
+        data: barriosAsociados,
+        estado: estadoBarrios,
+        setData: setBarriosAsociados
+    } = useFetch(() => apiClientes.getBarriosDeCliente(id), [id])
 
-    const [todosBarrios, setTodosBarrios] = useState([])
+    const { data: todosBarrios, setData: setTodosBarrios } = useFetch(
+        () => (esAdmin ? apiBarrios.getBarrios() : Promise.resolve([])),
+        [esAdmin]
+    )
 
     const [seleccionado, setSeleccionado] = useState("")
 
-    useEffect(() => {
-        setCargandoBarrios(true)
-        apiClientes
-            .getBarriosDeCliente(id)
-            .then((data) => {
-                setBarriosAsociados(data)
-                setCargandoBarrios(false)
-            })
-            .catch(() => setCargandoBarrios(false))
-
-        if (esAdmin) {
-            apiBarrios.getBarrios().then(setTodosBarrios)
-        }
-    }, [id])
-
-    const disponibles = todosBarrios.filter((b) => !b.clienteId)
+    const disponibles = (todosBarrios ?? []).filter((b) => !b.clienteId)
 
     async function asociar() {
         if (!seleccionado) return
@@ -45,7 +36,7 @@ export default function DetalleCliente() {
             const barrio = await apiClientes.asociarBarrio(id, seleccionado)
             setBarriosAsociados((prev) => [...(prev ?? []), barrio])
             setTodosBarrios((prev) =>
-                prev.map((b) => (b._id === seleccionado ? { ...b, clienteId: id } : b))
+                (prev ?? []).map((b) => (b._id === seleccionado ? { ...b, clienteId: id } : b))
             )
             setSeleccionado("")
             toast.success("Barrio asociado.")
@@ -59,7 +50,7 @@ export default function DetalleCliente() {
             await apiClientes.desasociarBarrio(id, barrioId)
             setBarriosAsociados((prev) => prev?.filter((b) => b._id !== barrioId))
             setTodosBarrios((prev) =>
-                prev.map((b) => (b._id === barrioId ? { ...b, clienteId: undefined } : b))
+                (prev ?? []).map((b) => (b._id === barrioId ? { ...b, clienteId: undefined } : b))
             )
             toast.success("Barrio quitado.")
         } catch (err) {
@@ -106,7 +97,7 @@ export default function DetalleCliente() {
                     <div className="rounded-2xl border border-lila/30 bg-white p-5">
                         <h2 className="mb-4 font-semibold text-violeta-oscuro">Barrios asociados</h2>
 
-                        {cargandoBarrios ? (
+                        {estadoBarrios === "cargando" ? (
                             <p className="text-sm text-violeta animate-pulse">Cargando…</p>
                         ) : barriosAsociados?.length === 0 ? (
                             <p className="text-sm text-tinta/60">
@@ -146,6 +137,7 @@ export default function DetalleCliente() {
                                 <select
                                     value={seleccionado}
                                     onChange={(e) => setSeleccionado(e.target.value)}
+                                    aria-label="Barrio para asociar al cliente"
                                     className="campo flex-1"
                                 >
                                     <option value="">Seleccioná un barrio para asociar…</option>
