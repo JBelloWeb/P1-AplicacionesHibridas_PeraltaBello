@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router"
 import { toast } from "react-toastify"
 import { loginSchema } from "../../schemas/usuarios.js"
 import { useApiUsuarios } from "../../services/usuarios.service.js"
-import { useLogin } from "../../context/session.context.jsx"
+import { useLogin } from "../../context/session.context.js"
 import Campo from "../../components/Campo.jsx"
 
 export default function Login() {

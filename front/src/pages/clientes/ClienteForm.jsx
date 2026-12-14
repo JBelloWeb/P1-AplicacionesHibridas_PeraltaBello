@@ -5,7 +5,7 @@ import { toast } from "react-toastify"
 import { clienteSchema } from "../../schemas/clientes.js"
 import Campo from "../../components/Campo.jsx"
 
-export function clienteAFormValues(cliente = {}) {
+function clienteAFormValues(cliente = {}) {
     return {
         nombre: cliente.nombre ?? "",
         foto: cliente.foto ?? "",
@@ -56,15 +56,18 @@ export default function ClienteForm({ titulo, valoresIniciales = {}, onSubmit, c
                     placeholder="https://…"
                 />
                 <div className="flex flex-col gap-1">
-                    <label className="text-sm font-semibold text-violeta-oscuro">Descripción</label>
+                    <label htmlFor="cliente-descripcion" className="text-sm font-semibold text-violeta-oscuro">Descripción</label>
                     <textarea
+                        id="cliente-descripcion"
+                        aria-invalid={errors.descripcion ? true : undefined}
+                        aria-describedby={errors.descripcion ? "cliente-descripcion-error" : undefined}
                         {...register("descripcion")}
                         rows={4}
                         placeholder="Breve descripción del cliente…"
                         className={`campo resize-none ${errors.descripcion ? "border-red-400" : ""}`}
                     />
                     {errors.descripcion && (
-                        <span className="text-xs text-red-500">{errors.descripcion.message}</span>
+                        <span id="cliente-descripcion-error" className="text-xs text-red-500">{errors.descripcion.message}</span>
                     )}
                 </div>
                 <div className="flex gap-3 mt-2">

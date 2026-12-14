@@ -5,7 +5,7 @@ import { toast } from "react-toastify"
 import { barrioSchema } from "../../schemas/barrios.js"
 import Campo from "../../components/Campo.jsx"
 
-export function barrioAFormValues(barrio = {}) {
+function barrioAFormValues(barrio = {}) {
     const toStr = (arr) => (arr ?? []).join(", ")
     return {
         nombre: barrio.nombre ?? "",

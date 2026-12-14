@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from "react-router"
-import { useUsuario, useLogout } from "../context/session.context.jsx"
+import { useUsuario, useLogout } from "../context/session.context.js"
 
 export default function Nav() {
     const usuario = useUsuario()

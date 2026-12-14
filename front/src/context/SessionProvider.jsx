@@ -1,7 +1,6 @@
-import { createContext, useContext, useState } from "react"
+import { useState } from "react"
 import { jwtDecode } from "jwt-decode"
-
-const SessionContext = createContext(null)
+import { SessionContext } from "./session.context.js"
 
 function obtenerSesionInicial() {
     const token = sessionStorage.getItem("token")
@@ -18,7 +17,7 @@ function obtenerSesionInicial() {
     }
 }
 
-export function SessionProvider({ children }) {
+export default function SessionProvider({ children }) {
     const [usuario, setUsuario] = useState(obtenerSesionInicial)
 
     function login(datos) {
@@ -40,8 +39,3 @@ export function SessionProvider({ children }) {
         </SessionContext.Provider>
     )
 }
-
-export const useUsuario = () => useContext(SessionContext).usuario
-export const useLogin = () => useContext(SessionContext).login
-export const useLogout = () => useContext(SessionContext).logout
-export const useEsAdmin = () => useContext(SessionContext).usuario?.rol === "admin"
