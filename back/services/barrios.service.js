@@ -7,21 +7,32 @@ const clientes = db.collection("clientes")
 
 const ACTIVO = { eliminado: { $ne: true } }
 
-const ORDEN_MAP = {
-    antiguedad: "antiguedad_anio",
-    habitantes: "cantidad_habitantes",
-    superficie: "superficie_km2"
+// sentido 1 = ascendente: "antigüedad" muestra primero el barrio fundado hace más tiempo
+// (el año más chico). Habitantes y superficie, de mayor a menor.
+const ORDENES = {
+    antiguedad: { campo: "antiguedad_anio", sentido: 1 },
+    habitantes: { campo: "cantidad_habitantes", sentido: -1 },
+    superficie: { campo: "superficie_km2", sentido: -1 }
 }
 
 function escapeRegex(text) {
     return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+const VARIANTES = { a: "aáàä", e: "eéèë", i: "iíìï", o: "oóòö", u: "uúùü", n: "nñ" }
+
+// "nunez" encuentra "Núñez": se le sacan los acentos a lo buscado y cada vocal (y la n)
+// se convierte en una clase con todas sus variantes. Las mayúsculas las resuelve la opción "i".
+function regexSinAcentos(texto) {
+    const base = String(texto).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+    return escapeRegex(base).replace(/[aeioun]/g, (letra) => `[${VARIANTES[letra]}]`)
+}
+
 export async function getBarrios(filtros = {}) {
     const filter = filtros.eliminado === "true" ? { eliminado: true } : { ...ACTIVO }
 
     if (filtros.comuna) filter.comuna = filtros.comuna
-    if (filtros.q) filter.nombre = { $regex: escapeRegex(filtros.q), $options: "i" }
+    if (filtros.q) filter.nombre = { $regex: regexSinAcentos(filtros.q), $options: "i" }
     if (filtros.linea) {
         filter.$or = [
             { "transporte_publico.subtes": filtros.linea },
@@ -30,10 +41,19 @@ export async function getBarrios(filtros = {}) {
         ]
     }
 
-    const campoOrden = ORDEN_MAP[filtros.orden]
-    const sort = campoOrden ? { [campoOrden]: -1 } : { nombre: 1 }
+    const orden = ORDENES[filtros.orden]
+    if (!orden) return barrios.find(filter).sort({ nombre: 1 }).toArray()
 
-    return barrios.find(filter).sort(sort).toArray()
+    // En orden ascendente Mongo pone primero los documentos sin el campo; con
+    // _sinDato se mandan siempre al final, sea cual sea el sentido.
+    return barrios
+        .aggregate([
+            { $match: filter },
+            { $addFields: { _sinDato: { $not: [{ $isNumber: `$${orden.campo}` }] } } },
+            { $sort: { _sinDato: 1, [orden.campo]: orden.sentido, nombre: 1 } },
+            { $project: { _sinDato: 0 } }
+        ])
+        .toArray()
 }
 
 export async function getLineasTransporte() {

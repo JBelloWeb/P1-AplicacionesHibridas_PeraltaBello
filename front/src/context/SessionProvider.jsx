@@ -33,8 +33,16 @@ export default function SessionProvider({ children }) {
         setUsuario(null)
     }
 
+    // Cambios del propio perfil (por ahora, el nombre): se guardan sin volver a pedir token,
+    // porque el back lee nombre y rol de la base en cada pedido (validateToken).
+    function actualizarUsuario(cambios) {
+        const nuevo = { ...usuario, ...cambios }
+        sessionStorage.setItem("usuario", JSON.stringify(nuevo))
+        setUsuario(nuevo)
+    }
+
     return (
-        <SessionContext.Provider value={{ usuario, login, logout }}>
+        <SessionContext.Provider value={{ usuario, login, logout, actualizarUsuario }}>
             {children}
         </SessionContext.Provider>
     )

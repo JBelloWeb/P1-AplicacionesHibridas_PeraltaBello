@@ -10,11 +10,11 @@ export default function DetalleCliente() {
     const esAdmin = useEsAdmin()
     const api = useApiClientes()
 
-    const { data: cliente, estado, error } = useFetch(() => api.getCliente(id), [id])
+    const { data: cliente, estado, error, codigo, recargar } = useFetch(() => api.getCliente(id), [id])
     const { data: barrios, estado: estadoBarrios } = useFetch(() => api.getBarriosDeCliente(id), [id])
 
     return (
-        <Estado estado={estado} error={error}>
+        <Estado estado={estado} error={error} codigo={codigo} recargar={recargar} volver={{ to: "/clientes", texto: "Ver todos los clientes" }}>
             {cliente && (
                 <div className="mx-auto flex max-w-3xl flex-col gap-6">
                     <div className="overflow-hidden rounded-3xl border border-lila/30 bg-white">

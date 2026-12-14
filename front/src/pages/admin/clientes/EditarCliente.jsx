@@ -10,7 +10,7 @@ export default function EditarCliente() {
     const api = useApiClientes()
     const navigate = useNavigate()
 
-    const { data: cliente, estado, error } = useFetch(() => api.getCliente(id), [id])
+    const { data: cliente, estado, error, codigo, recargar } = useFetch(() => api.getCliente(id), [id])
 
     async function onSubmit(datos) {
         await api.reemplazarCliente(id, datos)
@@ -19,7 +19,7 @@ export default function EditarCliente() {
     }
 
     return (
-        <Estado estado={estado} error={error}>
+        <Estado estado={estado} error={error} codigo={codigo} recargar={recargar} volver={{ to: "/admin/clientes", texto: "Volver a clientes" }}>
             {cliente && (
                 <ClienteForm
                     titulo={`Editar: ${cliente.nombre}`}

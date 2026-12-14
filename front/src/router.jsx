@@ -5,7 +5,7 @@ import PrivateRoute from "./components/PrivateRoute.jsx"
 import AlPanel from "./components/AlPanel.jsx"
 import NotFound from "./pages/public/NotFound.jsx"
 import {
-    Home, Login, Registro, Logout, Barrios, DetalleBarrio, Clientes, DetalleCliente,
+    Home, Login, Registro, Logout, Perfil, Barrios, DetalleBarrio, Clientes, DetalleCliente,
     AdminLayout, Tablero, BarriosAdmin, NuevoBarrio, EditarBarrio,
     ClientesAdmin, DetalleClienteAdmin, NuevoCliente, EditarCliente, Usuarios
 } from "./pages/index.js"
@@ -24,6 +24,7 @@ const frontOffice = {
         { path: "barrios/:id", element: <DetalleBarrio /> },
         { path: "clientes", element: conSesion(<Clientes />) },
         { path: "clientes/:id", element: conSesion(<DetalleCliente />) },
+        { path: "perfil", element: conSesion(<Perfil />) },
         ...[
             "barrios/nuevo",
             "barrios/desactivados",

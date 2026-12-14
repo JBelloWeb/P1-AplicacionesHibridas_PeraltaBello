@@ -8,7 +8,15 @@ export async function call(uri, method = "GET", body) {
     const opciones = { method, headers }
     if (body !== undefined && method !== "GET") opciones.body = JSON.stringify(body)
 
-    const res = await fetch(`${BASE}${uri}`, opciones)
+    let res
+    try {
+        res = await fetch(`${BASE}${uri}`, opciones)
+    } catch {
+        const err = new Error("No se pudo conectar con el servidor. Revisá tu conexión y probá de nuevo.")
+        err.status = 0
+        err.mensajes = []
+        throw err
+    }
 
     if (res.status === 401 && token && !uri.startsWith("/auth/")) {
         sessionStorage.removeItem("token")

@@ -16,7 +16,7 @@ export default function Barrios() {
     const esAdmin = useEsAdmin()
     const api = useApiBarrios()
 
-    const { data: barrios, estado, error } = useFetch(
+    const { data: barrios, estado, error, codigo, recargar } = useFetch(
         () => api.getBarrios({ q, comuna, linea, orden }),
         [q, comuna, linea, orden]
     )
@@ -100,7 +100,19 @@ export default function Barrios() {
             <Estado
                 estado={estado}
                 error={error}
-                vacio={estado === "ok" && !barrios?.length && "Todavía no hay barrios con ese filtro."}
+                codigo={codigo}
+                recargar={recargar}
+                vacio={
+                    estado === "ok" &&
+                    !barrios?.length && (
+                        <div className="flex flex-col items-center gap-4">
+                            <p>No hay barrios que coincidan con esos filtros.</p>
+                            <button onClick={() => setSearchParams({}, { replace: true })} className="btn-sec text-sm">
+                                Limpiar filtros
+                            </button>
+                        </div>
+                    )
+                }
             >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {barrios?.map((barrio) => (
