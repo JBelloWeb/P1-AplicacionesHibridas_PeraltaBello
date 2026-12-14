@@ -7,6 +7,7 @@ const email = z
     .string("El email es obligatorio")
     .trim()
     .toLowerCase()
+    .min(1, "El email es obligatorio")
     .pipe(z.email("El email no es válido"))
 
 const nombre = z
