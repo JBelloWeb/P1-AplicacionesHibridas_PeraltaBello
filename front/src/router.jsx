@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 import AppLayout from "./layouts/AppLayout.jsx"
 import PublicLayout from "./layouts/PublicLayout.jsx"
 import PrivateRoute from "./components/PrivateRoute.jsx"
@@ -6,8 +6,8 @@ import AlPanel from "./components/AlPanel.jsx"
 import NotFound from "./pages/public/NotFound.jsx"
 import {
     Home, Login, Registro, Logout, Barrios, DetalleBarrio, Clientes, DetalleCliente,
-    AdminLayout, Tablero, BarriosAdmin, NuevoBarrio, EditarBarrio, BorrarBarrio, Desactivados,
-    ClientesAdmin, DetalleClienteAdmin, NuevoCliente, EditarCliente, BorrarCliente, Usuarios
+    AdminLayout, Tablero, BarriosAdmin, NuevoBarrio, EditarBarrio,
+    ClientesAdmin, DetalleClienteAdmin, NuevoCliente, EditarCliente, Usuarios
 } from "./pages/index.js"
 
 const conSesion = (pagina) => <PrivateRoute element={pagina} roles={["user", "admin"]} />
@@ -45,14 +45,14 @@ const backOffice = {
         { index: true, element: <Tablero /> },
         { path: "barrios", element: <BarriosAdmin /> },
         { path: "barrios/nuevo", element: <NuevoBarrio /> },
-        { path: "barrios/desactivados", element: <Desactivados /> },
+        { path: "barrios/desactivados", element: <Navigate to="/admin/barrios?estado=desactivados" replace /> },
         { path: "barrios/:id/editar", element: <EditarBarrio /> },
-        { path: "barrios/:id/borrar", element: <BorrarBarrio /> },
+        { path: "barrios/:id/borrar", element: <Navigate to="/admin/barrios" replace /> },
         { path: "clientes", element: <ClientesAdmin /> },
         { path: "clientes/nuevo", element: <NuevoCliente /> },
         { path: "clientes/:id", element: <DetalleClienteAdmin /> },
         { path: "clientes/:id/editar", element: <EditarCliente /> },
-        { path: "clientes/:id/borrar", element: <BorrarCliente /> },
+        { path: "clientes/:id/borrar", element: <Navigate to="/admin/clientes" replace /> },
         { path: "usuarios", element: <Usuarios /> },
         { path: "*", element: <NotFound /> }
     ]

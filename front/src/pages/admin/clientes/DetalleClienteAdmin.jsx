@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { Link, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "react-toastify"
 import { useApiClientes } from "../../../services/clientes.service.js"
 import { useApiBarrios } from "../../../services/barrios.service.js"
 import { useFetch } from "../../../hooks/useFetch.js"
 import Estado from "../../../components/Estado.jsx"
+import Confirmar from "../../../components/Confirmar.jsx"
 
 export default function DetalleClienteAdmin() {
     const { id } = useParams()
@@ -22,6 +23,18 @@ export default function DetalleClienteAdmin() {
     const { data: todosBarrios, setData: setTodosBarrios } = useFetch(() => apiBarrios.getBarrios(), [])
 
     const [seleccionado, setSeleccionado] = useState("")
+    const [confirmando, setConfirmando] = useState(false)
+    const navigate = useNavigate()
+
+    async function borrar() {
+        try {
+            await apiClientes.borrarCliente(id)
+            toast.success("Cliente eliminado.")
+            navigate("/admin/clientes")
+        } catch (err) {
+            toast.error(err.message ?? "No se pudo eliminar el cliente")
+        }
+    }
 
     const disponibles = (todosBarrios ?? []).filter((b) => !b.clienteId)
 
@@ -66,9 +79,9 @@ export default function DetalleClienteAdmin() {
                             <Link to={`/admin/clientes/${id}/editar`} className="btn-sec text-sm">
                                 Editar
                             </Link>
-                            <Link to={`/admin/clientes/${id}/borrar`} className="btn-peligro text-sm">
+                            <button onClick={() => setConfirmando(true)} className="btn-peligro text-sm">
                                 Borrar
-                            </Link>
+                            </button>
                         </div>
                     </div>
 
@@ -131,6 +144,20 @@ export default function DetalleClienteAdmin() {
                             Ver en el sitio
                         </Link>
                     </div>
+
+                    <Confirmar
+                        abierto={confirmando}
+                        titulo="¿Eliminar cliente?"
+                        textoConfirmar="Sí, eliminar"
+                        onConfirmar={borrar}
+                        onCancelar={() => setConfirmando(false)}
+                    >
+                        <p>
+                            <strong>{cliente.nombre}</strong> se elimina de forma permanente.
+                            {barriosAsociados?.length > 0 &&
+                                ` Sus ${barriosAsociados.length} barrio(s) asociados quedan libres.`}
+                        </p>
+                    </Confirmar>
                 </div>
             )}
         </Estado>
