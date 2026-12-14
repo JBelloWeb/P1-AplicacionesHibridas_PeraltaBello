@@ -60,8 +60,9 @@ export async function getBarrioById(id) {
 }
 
 export async function saveBarrio(datos) {
-    const result = await barrios.insertOne(datos)
-    return { ...datos, _id: result.insertedId }
+    const barrio = { ...datos, creadoEn: new Date() }
+    const result = await barrios.insertOne(barrio)
+    return { ...barrio, _id: result.insertedId }
 }
 
 export async function replaceBarrio(id, datos) {
@@ -69,7 +70,8 @@ export async function replaceBarrio(id, datos) {
     const existente = await barrios.findOne({ _id })
     if (!existente) throw noEncontrado("Barrio")
 
-    const reemplazo = { ...datos }
+    const reemplazo = { ...datos, actualizadoEn: new Date() }
+    if (existente.creadoEn) reemplazo.creadoEn = existente.creadoEn
     if (existente.eliminado !== undefined) reemplazo.eliminado = existente.eliminado
     if (existente.clienteId) reemplazo.clienteId = existente.clienteId
 
@@ -79,7 +81,7 @@ export async function replaceBarrio(id, datos) {
 
 export async function updateBarrio(id, datos) {
     const { transporte_publico, ...resto } = datos
-    const cambios = { ...resto }
+    const cambios = { ...resto, actualizadoEn: new Date() }
     for (const [clave, valor] of Object.entries(transporte_publico ?? {})) {
         cambios[`transporte_publico.${clave}`] = valor
     }
@@ -96,7 +98,7 @@ export async function updateBarrio(id, datos) {
 async function setEliminado(id, eliminado) {
     const barrio = await barrios.findOneAndUpdate(
         { _id: new ObjectId(id) },
-        { $set: { eliminado } },
+        { $set: { eliminado, actualizadoEn: new Date() } },
         { returnDocument: "after" }
     )
     if (!barrio) throw noEncontrado("Barrio")

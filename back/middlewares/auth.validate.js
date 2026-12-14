@@ -1,15 +1,26 @@
 import jwt from "jsonwebtoken"
+import { getSesion } from "../services/usuarios.service.js"
 
-export function validateToken(req, res, next) {
+export async function validateToken(req, res, next) {
     const [tipo, token] = (req.headers.authorization ?? "").split(" ")
     if (tipo !== "Bearer" || !token) {
         return res.status(401).json({ message: "Falta el token de acceso" })
     }
+
+    let payload
     try {
-        req.usuario = jwt.verify(token, process.env.JWT_SECRET)
-        next()
+        payload = jwt.verify(token, process.env.JWT_SECRET)
     } catch {
-        res.status(401).json({ message: "Token inválido o vencido" })
+        return res.status(401).json({ message: "Token inválido o vencido" })
+    }
+
+    try {
+        const usuario = await getSesion(payload._id)
+        if (!usuario) return res.status(401).json({ message: "La cuenta ya no existe" })
+        req.usuario = { ...usuario, _id: usuario._id.toString() }
+        next()
+    } catch (error) {
+        next(error)
     }
 }
 

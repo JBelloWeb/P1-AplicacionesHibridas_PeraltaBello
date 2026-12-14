@@ -27,3 +27,57 @@ export async function getUsuarios(req, res) {
         responderError(res, error)
     }
 }
+
+export async function getUsuarioById(req, res) {
+    try {
+        const usuario = await usuarioService.getUsuarioById(req.params.id)
+        res.status(200).json(usuario)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+export async function setRol(req, res) {
+    try {
+        const usuario = await usuarioService.setRolById(req.params.id, req.body.rol, req.usuario._id)
+        res.status(200).json(usuario)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+export async function deleteUsuario(req, res) {
+    try {
+        const usuario = await usuarioService.deleteUsuario(req.params.id, req.usuario._id)
+        res.status(200).json(usuario)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+export async function getPerfil(req, res) {
+    try {
+        const usuario = await usuarioService.getUsuarioById(req.usuario._id)
+        res.status(200).json(usuario)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+export async function updatePerfil(req, res) {
+    try {
+        const usuario = await usuarioService.updatePerfil(req.usuario._id, req.body)
+        res.status(200).json(usuario)
+    } catch (error) {
+        responderError(res, error)
+    }
+}
+
+export async function cambiarPassword(req, res) {
+    try {
+        await usuarioService.cambiarPassword(req.usuario._id, req.body)
+        res.status(200).json({ message: "Contraseña actualizada" })
+    } catch (error) {
+        responderError(res, error)
+    }
+}
