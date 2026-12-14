@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "e2e": "node e2e/recorrido.mjs",
-    "deploy": "vite build && firebase deploy --only hosting"
+    "publicar": "vite build && firebase deploy --only hosting"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
