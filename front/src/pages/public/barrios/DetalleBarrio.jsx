@@ -1,10 +1,11 @@
 import { Link, useParams } from "react-router"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.js"
-import Estado from "../../components/Estado.jsx"
-import StatBox from "../../components/StatBox.jsx"
-import Pastilla from "../../components/Pastilla.jsx"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import { useEsAdmin } from "../../../context/session.context.js"
+import Estado from "../../../components/Estado.jsx"
+import StatBox from "../../../components/StatBox.jsx"
+import EnlacePanel from "../../../components/EnlacePanel.jsx"
+import Pastilla from "../../../components/Pastilla.jsx"
 
 export default function DetalleBarrio() {
     const { id } = useParams()
@@ -41,16 +42,7 @@ export default function DetalleBarrio() {
                                     </p>
                                 )}
                             </div>
-                            {esAdmin && (
-                                <div className="flex gap-2">
-                                    <Link to={`/barrios/${id}/editar`} className="btn-sec text-sm">
-                                        Editar
-                                    </Link>
-                                    <Link to={`/barrios/${id}/borrar`} className="btn-peligro text-sm">
-                                        Borrar
-                                    </Link>
-                                </div>
-                            )}
+                            {esAdmin && <EnlacePanel to={`/admin/barrios/${id}/editar`} />}
                         </div>
                     </div>
 

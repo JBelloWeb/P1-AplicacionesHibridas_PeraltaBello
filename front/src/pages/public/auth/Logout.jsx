@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from "react"
 import { useNavigate } from "react-router"
-import { useLogout } from "../../context/session.context.js"
+import { useLogout } from "../../../context/session.context.js"
 
 export default function Logout() {
     const logout = useLogout()

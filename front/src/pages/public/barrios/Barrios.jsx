@@ -1,9 +1,10 @@
-import { Link, useSearchParams } from "react-router"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.js"
-import BarrioCard from "../../components/BarrioCard.jsx"
-import Estado from "../../components/Estado.jsx"
+import { useSearchParams } from "react-router"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import { useEsAdmin } from "../../../context/session.context.js"
+import BarrioCard from "../../../components/BarrioCard.jsx"
+import Estado from "../../../components/Estado.jsx"
+import EnlacePanel from "../../../components/EnlacePanel.jsx"
 
 export default function Barrios() {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -43,16 +44,7 @@ export default function Barrios() {
         <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-3xl font-bold text-violeta-oscuro">Barrios</h1>
-                {esAdmin && (
-                    <div className="flex gap-2">
-                        <Link to="/barrios/desactivados" className="btn-sec text-sm">
-                            Desactivados
-                        </Link>
-                        <Link to="/barrios/nuevo" className="btn text-sm">
-                            + Nuevo barrio
-                        </Link>
-                    </div>
-                )}
+                {esAdmin && <EnlacePanel to="/admin/barrios" texto="Administrar barrios" />}
             </div>
 
             <div className="flex flex-wrap gap-3 rounded-2xl border border-lila/30 bg-white p-4">

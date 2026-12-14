@@ -1,9 +1,9 @@
-import { Link } from "react-router"
-import { useApiClientes } from "../../services/clientes.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import { useEsAdmin } from "../../context/session.context.js"
-import ClienteCard from "../../components/ClienteCard.jsx"
-import Estado from "../../components/Estado.jsx"
+import { useApiClientes } from "../../../services/clientes.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import { useEsAdmin } from "../../../context/session.context.js"
+import ClienteCard from "../../../components/ClienteCard.jsx"
+import Estado from "../../../components/Estado.jsx"
+import EnlacePanel from "../../../components/EnlacePanel.jsx"
 
 export default function Clientes() {
     const esAdmin = useEsAdmin()
@@ -15,11 +15,7 @@ export default function Clientes() {
         <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-3xl font-bold text-violeta-oscuro">Clientes</h1>
-                {esAdmin && (
-                    <Link to="/clientes/nuevo" className="btn text-sm">
-                        + Nuevo cliente
-                    </Link>
-                )}
+                {esAdmin && <EnlacePanel to="/admin/clientes" texto="Administrar clientes" />}
             </div>
             <Estado
                 estado={estado}

@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import MapaComunas from "../components/MapaComunas.jsx"
+import MapaComunas from "../../components/MapaComunas.jsx"
 
 export default function Home() {
     return (

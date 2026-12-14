@@ -1,6 +1,6 @@
-import { useApiUsuarios } from "../services/usuarios.service.js"
-import { useFetch } from "../hooks/useFetch.js"
-import Estado from "../components/Estado.jsx"
+import { useApiUsuarios } from "../../../services/usuarios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 
 export default function Usuarios() {
     const api = useApiUsuarios()

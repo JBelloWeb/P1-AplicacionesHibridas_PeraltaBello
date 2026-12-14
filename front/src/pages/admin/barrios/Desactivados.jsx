@@ -1,8 +1,8 @@
 import { Link } from "react-router"
 import { toast } from "react-toastify"
-import { useApiBarrios } from "../../services/barrios.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiBarrios } from "../../../services/barrios.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 
 export default function BarriosDesactivados() {
     const api = useApiBarrios()
@@ -22,7 +22,7 @@ export default function BarriosDesactivados() {
         <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">
                 <h1 className="text-3xl font-bold text-violeta-oscuro">Barrios desactivados</h1>
-                <Link to="/barrios" className="btn-sec text-sm">
+                <Link to="/admin/barrios" className="btn-sec text-sm">
                     ← Volver
                 </Link>
             </div>

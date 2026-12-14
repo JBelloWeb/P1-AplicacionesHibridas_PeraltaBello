@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from "react-router"
 import { toast } from "react-toastify"
-import { useApiClientes } from "../../services/clientes.service.js"
-import { useFetch } from "../../hooks/useFetch.js"
-import Estado from "../../components/Estado.jsx"
+import { useApiClientes } from "../../../services/clientes.service.js"
+import { useFetch } from "../../../hooks/useFetch.js"
+import Estado from "../../../components/Estado.jsx"
 import ClienteForm from "./ClienteForm.jsx"
 
 export default function EditarCliente() {
@@ -15,7 +15,7 @@ export default function EditarCliente() {
     async function onSubmit(datos) {
         await api.reemplazarCliente(id, datos)
         toast.success("Cliente actualizado.")
-        navigate(`/clientes/${id}`)
+        navigate(`/admin/clientes/${id}`)
     }
 
     return (
@@ -25,7 +25,7 @@ export default function EditarCliente() {
                     titulo={`Editar: ${cliente.nombre}`}
                     valoresIniciales={cliente}
                     onSubmit={onSubmit}
-                    cancelar={`/clientes/${id}`}
+                    cancelar={`/admin/clientes/${id}`}
                 />
             )}
         </Estado>
