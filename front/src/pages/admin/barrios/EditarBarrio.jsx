@@ -10,7 +10,7 @@ export default function EditarBarrio() {
     const api = useApiBarrios()
     const navigate = useNavigate()
 
-    const { data: barrio, estado, error } = useFetch(() => api.getBarrio(id), [id])
+    const { data: barrio, estado, error, codigo, recargar } = useFetch(() => api.getBarrio(id), [id])
 
     async function onSubmit(datos) {
         await api.reemplazarBarrio(id, datos)
@@ -19,7 +19,7 @@ export default function EditarBarrio() {
     }
 
     return (
-        <Estado estado={estado} error={error}>
+        <Estado estado={estado} error={error} codigo={codigo} recargar={recargar} volver={{ to: "/admin/barrios", texto: "Volver a barrios" }}>
             {barrio && (
                 <BarrioForm
                     titulo={`Editar: ${barrio.nombre}`}

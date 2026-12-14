@@ -91,10 +91,17 @@ try {
     console.log(`\nRecorrido E2E contra ${FRONT} (API ${API})\n`)
 
     console.log("Visitante anónimo")
-    await paso("Home muestra el título y el mapa de comunas", async () => {
+    await paso("Home muestra el título, las cifras reales y el mapa de comunas", async () => {
         await page.goto(FRONT)
         await page.getByRole("heading", { name: "Barriopoli", level: 1 }).waitFor()
         await page.locator("svg path").first().waitFor()
+        const { datos } = await pedirApi("GET", "/barrios", undefined, false)
+        await page.getByRole("region", { name: "Barriopoli en números" }).getByText(String(datos.length), { exact: true }).waitFor()
+    })
+    await paso("El mapa lleva al listado filtrado por comuna", async () => {
+        await page.locator("svg path").first().click()
+        await page.waitForURL(/\/barrios\?comuna=\d+/)
+        await page.getByRole("link", { name: "Ver detalle" }).first().waitFor()
     })
     await paso("Listado de barrios y filtro por comuna en la URL", async () => {
         await page.goto(`${FRONT}/barrios`)
@@ -109,6 +116,52 @@ try {
         await page.getByRole("link", { name: "Ver detalle" }).first().click()
         await page.getByRole("heading", { name: "Transporte público" }).waitFor()
         afirmar((await page.getByRole("link", { name: "Editar" }).count()) === 0, "un anónimo ve Editar")
+    })
+    await paso("Filtro sin resultados: mensaje y 'Limpiar filtros' vuelve al listado completo", async () => {
+        await page.goto(`${FRONT}/barrios?q=zzzz-no-existe`)
+        await page.getByText("No hay barrios que coincidan con esos filtros.").waitFor()
+        await page.getByRole("button", { name: "Limpiar filtros" }).click()
+        await page.waitForURL(`${FRONT}/barrios`)
+        await page.getByRole("link", { name: "Ver detalle" }).first().waitFor()
+    })
+    await paso("Búsqueda sin acentos: 'nunez' encuentra Núñez", async () => {
+        await page.getByLabel("Buscar barrio por nombre").fill("nunez")
+        await page.getByRole("heading", { name: "Núñez" }).waitFor()
+    })
+    await paso("Barrio inexistente: mensaje claro y vuelta al listado (sin Reintentar)", async () => {
+        await page.goto(`${FRONT}/barrios/${"0".repeat(24)}`)
+        const alerta = page.getByRole("alert")
+        await alerta.getByText("No encontramos lo que buscabas.").waitFor()
+        afirmar((await alerta.getByRole("button", { name: "Reintentar" }).count()) === 0, "ofrece Reintentar en un 404")
+        await alerta.getByRole("link", { name: "Ver todos los barrios" }).click()
+        await page.waitForURL(`${FRONT}/barrios`)
+    })
+    await paso("API caída: aviso con 'Reintentar', que carga al volver la API", async () => {
+        await page.route(`${API}/barrios*`, (ruta) => ruta.abort())
+        await page.goto(`${FRONT}/barrios`)
+        await page.getByRole("alert").getByText(/No se pudo conectar con el servidor/).waitFor()
+        await page.unroute(`${API}/barrios*`)
+        await page.getByRole("button", { name: "Reintentar" }).click()
+        await page.getByRole("link", { name: "Ver detalle" }).first().waitFor()
+    })
+    await paso("Nav en el celular: el menú se abre, navega y se cierra", async () => {
+        await page.setViewportSize({ width: 390, height: 800 })
+        try {
+            await page.goto(FRONT)
+            const enlaceBarrios = page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Barrios", exact: true })
+            await page.getByRole("heading", { name: "Barriopoli", level: 1 }).waitFor()
+            afirmar(!(await enlaceBarrios.isVisible()), "el menú arranca abierto")
+            await page.getByRole("button", { name: "Menú" }).click()
+            await enlaceBarrios.click()
+            await page.waitForURL(`${FRONT}/barrios`)
+            await enlaceBarrios.waitFor({ state: "hidden" })
+        } finally {
+            await page.setViewportSize({ width: 1280, height: 720 })
+        }
+    })
+    await paso("/perfil sin sesión redirige a /login", async () => {
+        await page.goto(`${FRONT}/perfil`)
+        await page.waitForURL(`${FRONT}/login`)
     })
     await paso("/clientes sin sesión redirige a /login", async () => {
         await page.goto(`${FRONT}/clientes`)
@@ -152,9 +205,57 @@ try {
         await page.locator(".Toastify__toast--error").first().waitFor()
         afirmar(page.url() === `${FRONT}/login`, "entró con contraseña incorrecta")
     })
-    await paso("Login como user: la Nav muestra su nombre", async () => {
+    await paso("Login como user: la Nav muestra su nombre (link al perfil)", async () => {
         await ingresar(USUARIO)
-        await page.getByRole("button", { name: `Salir · ${USUARIO.nombre}` }).waitFor()
+        await page.getByRole("link", { name: USUARIO.nombre, exact: true }).waitFor()
+    })
+    await paso("Perfil: muestra email y rol", async () => {
+        await page.getByRole("link", { name: USUARIO.nombre, exact: true }).click()
+        await page.waitForURL(`${FRONT}/perfil`)
+        await page.getByText(USUARIO.email).waitFor()
+        await page.getByText("Usuario", { exact: true }).waitFor()
+    })
+    await paso("Perfil: nombre de 2 letras → error de Zod, sin pedir a la API", async () => {
+        await page.getByLabel("Nombre").fill("Ab")
+        await page.getByRole("button", { name: "Guardar nombre" }).click()
+        await page.getByText("El nombre debe tener al menos 3 caracteres").waitFor()
+    })
+    await paso("Perfil: cambiar el nombre actualiza la Nav sin volver a ingresar", async () => {
+        USUARIO.nombre = "E2E Renombrado"
+        await page.getByLabel("Nombre").fill(USUARIO.nombre)
+        await page.getByRole("button", { name: "Guardar nombre" }).click()
+        await page.getByText("Nombre actualizado.").waitFor()
+        afirmar(await page.getByRole("button", { name: "Guardar nombre" }).isDisabled(), "el form sigue 'con cambios' después de guardar")
+        await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: USUARIO.nombre }).waitFor()
+        await page.reload()
+        await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: USUARIO.nombre }).waitFor()
+    })
+    await paso("Perfil: contraseña actual incorrecta → error en ese campo, la sesión sigue", async () => {
+        await page.getByLabel("Contraseña actual").fill("Incorrecta123!")
+        await page.getByLabel("Contraseña nueva", { exact: true }).fill("Cambiada456#")
+        await page.getByLabel("Repetir contraseña nueva").fill("Cambiada456#")
+        await page.getByRole("button", { name: "Cambiar contraseña" }).click()
+        await page.getByText("La contraseña actual es incorrecta").waitFor()
+        afirmar(page.url() === `${FRONT}/perfil` && (await token()) !== null, "perdió la sesión")
+    })
+    await paso("Perfil: cambiar la contraseña; la nueva sirve para ingresar", async () => {
+        await page.getByLabel("Contraseña actual").fill(USUARIO.password)
+        await page.getByRole("button", { name: "Cambiar contraseña" }).click()
+        await page.getByText("Contraseña actualizada.").waitFor()
+        afirmar((await page.getByLabel("Contraseña actual").inputValue()) === "", "el form no se vació")
+        USUARIO.password = "Cambiada456#"
+        const { status } = await pedirApi("POST", "/auth/login", { email: USUARIO.email, password: USUARIO.password }, false)
+        afirmar(status === 200, `login con la nueva: ${status}`)
+    })
+    await paso("Perfil: el form vaciado sigue funcionando (segundo cambio seguido)", async () => {
+        await page.getByLabel("Contraseña actual").fill(USUARIO.password)
+        await page.getByLabel("Contraseña nueva", { exact: true }).fill("Otra789$x")
+        await page.getByLabel("Repetir contraseña nueva").fill("Otra789$x")
+        await page.getByRole("button", { name: "Cambiar contraseña" }).click()
+        await page.waitForFunction(() => document.querySelector('input[name="actual"]')?.value === "")
+        USUARIO.password = "Otra789$x"
+        const { status } = await pedirApi("POST", "/auth/login", { email: USUARIO.email, password: USUARIO.password }, false)
+        afirmar(status === 200, `login con la segunda: ${status}`)
     })
     await paso("Recargar mantiene la sesión", async () => {
         await page.reload()

@@ -2,7 +2,7 @@ import { useState, useEffect, useEffectEvent } from "react"
 
 export function useFetch(fn, deps = []) {
     const [version, setVersion] = useState(0)
-    const [resultado, setResultado] = useState({ clave: null, data: null, error: null })
+    const [resultado, setResultado] = useState({ clave: null, data: null, error: null, codigo: null })
 
     const clave = `${JSON.stringify(deps)}#${version}`
     const pedir = useEffectEvent(() => fn())
@@ -11,10 +11,10 @@ export function useFetch(fn, deps = []) {
         let vigente = true
         pedir()
             .then((data) => {
-                if (vigente) setResultado({ clave, data, error: null })
+                if (vigente) setResultado({ clave, data, error: null, codigo: null })
             })
             .catch((err) => {
-                if (vigente) setResultado((prev) => ({ clave, data: prev.data, error: err.message }))
+                if (vigente) setResultado((prev) => ({ clave, data: prev.data, error: err.message, codigo: err.status ?? 0 }))
             })
         return () => {
             vigente = false
@@ -36,5 +36,5 @@ export function useFetch(fn, deps = []) {
         }))
     }
 
-    return { data: resultado.data, estado, error: resultado.error, recargar, setData }
+    return { data: resultado.data, estado, error: resultado.error, codigo: resultado.codigo, recargar, setData }
 }

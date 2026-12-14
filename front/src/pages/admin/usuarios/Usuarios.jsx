@@ -23,7 +23,7 @@ export default function Usuarios() {
     const rol = searchParams.get("rol") ?? ""
 
     const api = useApiUsuarios()
-    const { data: usuarios, estado, error, setData: setUsuarios } = useFetch(() => api.getUsuarios(), [])
+    const { data: usuarios, estado, error, codigo, recargar, setData: setUsuarios } = useFetch(() => api.getUsuarios(), [])
     const [aBorrar, setABorrar] = useState(null)
 
     const visibles = (usuarios ?? []).filter(
@@ -93,6 +93,8 @@ export default function Usuarios() {
             <Estado
                 estado={estado}
                 error={error}
+                codigo={codigo}
+                recargar={recargar}
                 vacio={estado === "ok" && !visibles.length && "No hay usuarios con ese filtro."}
             >
                 <Tabla columnas={COLUMNAS}>

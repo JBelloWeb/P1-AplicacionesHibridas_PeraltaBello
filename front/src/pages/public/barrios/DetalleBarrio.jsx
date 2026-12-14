@@ -12,10 +12,10 @@ export default function DetalleBarrio() {
     const esAdmin = useEsAdmin()
     const api = useApiBarrios()
 
-    const { data: barrio, estado, error } = useFetch(() => api.getBarrio(id), [id])
+    const { data: barrio, estado, error, codigo, recargar } = useFetch(() => api.getBarrio(id), [id])
 
     return (
-        <Estado estado={estado} error={error}>
+        <Estado estado={estado} error={error} codigo={codigo} recargar={recargar} volver={{ to: "/barrios", texto: "Ver todos los barrios" }}>
             {barrio && (
                 <div className="mx-auto flex max-w-3xl flex-col gap-6">
                     <div className="overflow-hidden rounded-3xl border border-lila/30 bg-white">

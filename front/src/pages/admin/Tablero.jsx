@@ -18,7 +18,7 @@ function Tarjeta({ to, titulo, valor, detalle, accion }) {
 export default function Tablero() {
     const usuario = useUsuario()
     const api = useApiResumen()
-    const { data: resumen, estado, error } = useFetch(() => api.getResumen(), [])
+    const { data: resumen, estado, error, codigo, recargar } = useFetch(() => api.getResumen(), [])
 
     return (
         <div className="flex flex-col gap-8">
@@ -26,7 +26,7 @@ export default function Tablero() {
                 <h1 className="text-3xl font-bold text-violeta-oscuro">Tablero</h1>
                 <p className="text-tinta/60">Hola, {usuario?.nombre}. Así está Barriopoli hoy.</p>
             </div>
-            <Estado estado={estado} error={error}>
+            <Estado estado={estado} error={error} codigo={codigo} recargar={recargar}>
                 {resumen && (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         <Tarjeta

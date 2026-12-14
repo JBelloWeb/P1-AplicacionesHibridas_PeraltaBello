@@ -20,7 +20,7 @@ export default function ClientesAdmin() {
     const q = searchParams.get("q") ?? ""
 
     const api = useApiClientes()
-    const { data: clientes, estado, error, setData: setClientes } = useFetch(() => api.getClientes(), [])
+    const { data: clientes, estado, error, codigo, recargar, setData: setClientes } = useFetch(() => api.getClientes(), [])
     const [aBorrar, setABorrar] = useState(null)
 
     const visibles = (clientes ?? []).filter((c) => normalizar(c.nombre).includes(normalizar(q)))
@@ -61,6 +61,8 @@ export default function ClientesAdmin() {
             <Estado
                 estado={estado}
                 error={error}
+                codigo={codigo}
+                recargar={recargar}
                 vacio={
                     estado === "ok" &&
                     !visibles.length &&

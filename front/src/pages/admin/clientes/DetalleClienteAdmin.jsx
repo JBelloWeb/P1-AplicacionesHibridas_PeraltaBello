@@ -12,7 +12,7 @@ export default function DetalleClienteAdmin() {
     const apiClientes = useApiClientes()
     const apiBarrios = useApiBarrios()
 
-    const { data: cliente, estado, error } = useFetch(() => apiClientes.getCliente(id), [id])
+    const { data: cliente, estado, error, codigo, recargar } = useFetch(() => apiClientes.getCliente(id), [id])
 
     const {
         data: barriosAsociados,
@@ -67,7 +67,7 @@ export default function DetalleClienteAdmin() {
     }
 
     return (
-        <Estado estado={estado} error={error}>
+        <Estado estado={estado} error={error} codigo={codigo} recargar={recargar} volver={{ to: "/admin/clientes", texto: "Volver a clientes" }}>
             {cliente && (
                 <div className="flex max-w-3xl flex-col gap-6">
                     <div className="flex flex-wrap items-center justify-between gap-4">

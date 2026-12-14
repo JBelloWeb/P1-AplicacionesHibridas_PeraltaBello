@@ -209,6 +209,37 @@ try {
         afirmar(JSON.stringify(plan.queryPlanner.winningPlan).includes("IXSCAN"), "hace COLLSCAN")
     })
 
+    console.log("\nListado público: orden y búsqueda")
+    const ordenado = (lista, campo, sentido) => {
+        const conDato = lista.findLastIndex((b) => typeof b[campo] === "number")
+        const valores = lista.slice(0, conDato + 1).map((b) => b[campo])
+        return (
+            valores.every((v) => typeof v === "number") &&
+            valores.every((v, i) => i === 0 || (sentido === 1 ? valores[i - 1] <= v : valores[i - 1] >= v))
+        )
+    }
+    await caso("?orden=antiguedad → del más antiguo al más nuevo, sin dato al final", async () => {
+        const r = await pedir("GET", "/barrios?orden=antiguedad")
+        esperarStatus(r, 200)
+        afirmar(ordenado(r.datos, "antiguedad_anio", 1), "no está en orden ascendente o hay barrios sin año en el medio")
+    })
+    await caso("?orden=habitantes → de mayor a menor, sin dato al final", async () => {
+        const r = await pedir("GET", "/barrios?orden=habitantes")
+        esperarStatus(r, 200)
+        afirmar(ordenado(r.datos, "cantidad_habitantes", -1), "no está en orden descendente")
+    })
+    await caso("?q= ignora acentos y mayúsculas (nunez → Núñez, CONSTITUCION → Constitución)", async () => {
+        const nunez = await pedir("GET", "/barrios?q=nunez")
+        afirmar(nunez.datos?.some((b) => b.nombre === "Núñez"), `nunez → ${nunez.datos?.map((b) => b.nombre)}`)
+        const cons = await pedir("GET", "/barrios?q=CONSTITUCION")
+        afirmar(cons.datos?.some((b) => b.nombre === "Constitución"), `CONSTITUCION → ${cons.datos?.map((b) => b.nombre)}`)
+    })
+    await caso("?q= con caracteres de regex no rompe (400/500): a.b*( → 200 vacío", async () => {
+        const r = await pedir("GET", `/barrios?q=${encodeURIComponent("a.b*(")}`)
+        esperarStatus(r, 200)
+        afirmar(Array.isArray(r.datos) && r.datos.length === 0, `devolvió ${r.datos?.length}`)
+    })
+
     console.log("\nBorrado de usuario")
     await caso("DELETE /usuarios/:id → 200, y su token deja de servir (401)", async () => {
         esperarStatus(await pedir("DELETE", `/usuarios/${idUser}`, { token: tokenAdmin }), 200)

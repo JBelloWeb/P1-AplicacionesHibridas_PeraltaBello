@@ -27,6 +27,8 @@ export default function BarriosAdmin() {
         data: barrios,
         estado,
         error,
+        codigo,
+        recargar,
         setData: setBarrios
     } = useFetch(() => apiBarrios.getBarrios({ q, eliminado: desactivados ? "true" : undefined }), [q, desactivados])
     const { data: clientes } = useFetch(() => apiClientes.getClientes(), [])
@@ -101,6 +103,8 @@ export default function BarriosAdmin() {
             <Estado
                 estado={estado}
                 error={error}
+                codigo={codigo}
+                recargar={recargar}
                 vacio={
                     estado === "ok" &&
                     !barrios?.length &&

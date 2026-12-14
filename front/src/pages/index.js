@@ -3,6 +3,7 @@ import { lazy } from "react"
 export const Home = lazy(() => import("./public/Home.jsx"))
 export const Login = lazy(() => import("./public/auth/Login.jsx"))
 export const Registro = lazy(() => import("./public/auth/Registro.jsx"))
+export const Perfil = lazy(() => import("./public/Perfil.jsx"))
 export const Logout = lazy(() => import("./public/auth/Logout.jsx"))
 export const Barrios = lazy(() => import("./public/barrios/Barrios.jsx"))
 export const DetalleBarrio = lazy(() => import("./public/barrios/DetalleBarrio.jsx"))
