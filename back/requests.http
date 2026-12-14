@@ -39,8 +39,61 @@ Content-Type: application/json
     "password": "Vecina123!"
 }
 
-### Usuarios (solo admin)
+############################## PERFIL PROPIO ##############################
+
+### Mi perfil (cualquier sesión; se lee de la base, no del token)
+GET {{api}}/usuarios/yo
+Authorization: Bearer {{tokenUser}}
+
+### Cambiar mi nombre (un "rol" en el body se ignora)
+PATCH {{api}}/usuarios/yo
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "nombre": "Vecina Renombrada"
+}
+
+### Cambiar mi contraseña (400 si la actual no coincide o la nueva es débil o igual)
+PATCH {{api}}/usuarios/yo/password
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "actual": "Vecina123!",
+    "password": "Vecina456#",
+    "confirmPassword": "Vecina456#"
+}
+
+############################## USUARIOS (ADMIN) ##############################
+
+@usuarioId = pegar-id-de-un-usuario
+
+### Lista sin contraseñas
 GET {{api}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### Detalle
+GET {{api}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Cambiar rol (user | admin). 409 si es la propia cuenta
+PATCH {{api}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "rol": "admin"
+}
+
+### Borrar. 409 si es la propia cuenta; el token del borrado deja de servir
+DELETE {{api}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{tokenAdmin}}
+
+############################## RESUMEN (ADMIN) ##############################
+
+### Conteos para el tablero del BackOffice
+GET {{api}}/resumen
 Authorization: Bearer {{tokenAdmin}}
 
 ############################## BARRIOS ##############################

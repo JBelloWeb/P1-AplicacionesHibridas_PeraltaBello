@@ -6,7 +6,9 @@
   "scripts": {
     "crear-admin": "node scripts/crear-admin.js",
     "limpiar-e2e": "node scripts/limpiar-e2e.js",
+    "migrar-fechas": "node scripts/migrar-fechas.js",
     "dev": "nodemon main.js",
+    "e2e": "node e2e/api.mjs",
     "start": "node main.js"
   },
   "keywords": [],

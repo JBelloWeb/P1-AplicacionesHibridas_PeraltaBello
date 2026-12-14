@@ -31,21 +31,26 @@ export async function getClienteById(id) {
 }
 
 export async function saveCliente(datos) {
-    const result = await clientes.insertOne(datos)
-    return { ...datos, _id: result.insertedId }
+    const cliente = { ...datos, creadoEn: new Date() }
+    const result = await clientes.insertOne(cliente)
+    return { ...cliente, _id: result.insertedId }
 }
 
 export async function replaceCliente(id, datos) {
     const _id = new ObjectId(id)
-    const result = await clientes.replaceOne({ _id }, datos)
-    if (!result.matchedCount) throw noEncontrado("Cliente")
-    return { _id, ...datos }
+    const existente = await clientes.findOne({ _id }, { projection: { creadoEn: 1 } })
+    if (!existente) throw noEncontrado("Cliente")
+
+    const reemplazo = { ...datos, actualizadoEn: new Date() }
+    if (existente.creadoEn) reemplazo.creadoEn = existente.creadoEn
+    await clientes.replaceOne({ _id }, reemplazo)
+    return { _id, ...reemplazo }
 }
 
 export async function updateCliente(id, datos) {
     const cliente = await clientes.findOneAndUpdate(
         { _id: new ObjectId(id) },
-        { $set: datos },
+        { $set: { ...datos, actualizadoEn: new Date() } },
         { returnDocument: "after" }
     )
     if (!cliente) throw noEncontrado("Cliente")
@@ -72,7 +77,7 @@ export async function asociarBarrio(clienteId, barrioId) {
     await getClienteById(clienteId)
     const barrio = await barrios.findOneAndUpdate(
         { _id: new ObjectId(barrioId), eliminado: { $ne: true } },
-        { $set: { clienteId: new ObjectId(clienteId) } },
+        { $set: { clienteId: new ObjectId(clienteId), actualizadoEn: new Date() } },
         { returnDocument: "after" }
     )
     if (!barrio) throw noEncontrado("Barrio")
@@ -82,7 +87,7 @@ export async function asociarBarrio(clienteId, barrioId) {
 export async function desasociarBarrio(clienteId, barrioId) {
     const barrio = await barrios.findOneAndUpdate(
         { _id: new ObjectId(barrioId), clienteId: new ObjectId(clienteId) },
-        { $unset: { clienteId: "" } },
+        { $unset: { clienteId: "" }, $set: { actualizadoEn: new Date() } },
         { returnDocument: "after" }
     )
     if (!barrio) throw noEncontrado("Barrio asociado a ese cliente")
